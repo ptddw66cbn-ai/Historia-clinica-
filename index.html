@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6f62">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Historia Clínica">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>html,body{margin:0}:root{color-scheme:light dark}body{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}</style>
+<title>Historia Clínica Estética</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: inicio con 5 accesos grandes; cada módulo ocupa la pantalla con barra superior para volver. En móvil todo se apila. */
+:root{
+  --bg:#f6f7f5; --surface:#ffffff; --ink:#1d2a27; --muted:#62736e; --line:#dfe5e2;
+  --accent:#2f6f62; --accent-ink:#ffffff; --accent-soft:#e3f0ec; --warn:#a15c12; --warn-soft:#fbefd9;
+  --bad:#9b2222; --bad-soft:#f8dcdc;
+  --font-display:'Space Grotesk',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a18; --surface:#1d2523; --ink:#e8efec; --muted:#9bb0a9; --line:#2f3b38;
+  --accent:#6fc2b0; --accent-ink:#0f1f1b; --accent-soft:#223a35; --warn:#e9b36a; --warn-soft:#3a2e1b;
+  --bad:#f1a0a0; --bad-soft:#4a2424; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a18; --surface:#1d2523; --ink:#e8efec; --muted:#9bb0a9; --line:#2f3b38;
+  --accent:#6fc2b0; --accent-ink:#0f1f1b; --accent-soft:#223a35; --warn:#e9b36a; --warn-soft:#3a2e1b;
+  --bad:#f1a0a0; --bad-soft:#4a2424; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);margin:0;font-weight:600;text-wrap:balance}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bar h2{font-size:20px}
+.hero h1{font-size:28px}
+.hero p{margin:4px 0 0;color:var(--muted)}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:170px}
+.tile:hover{border-color:var(--accent)}
+.tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tile .ico{width:48px;height:48px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.ico svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font-family:var(--font-display);font-size:18px;font-weight:600}
+.tile span{color:var(--muted);font-size:14px}
+.tile .meta{margin-top:auto;color:var(--accent);font-weight:600;font-size:13px}
+.tile .meta.warn{color:var(--warn)}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.side-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.list{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
+@media(max-width:800px){.list{max-height:200px}}
+.pt{all:unset;box-sizing:border-box;cursor:pointer;padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:2px}
+.pt:hover{background:var(--accent-soft)}
+.pt[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.pt:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pt b{font-weight:600}.pt span{color:var(--muted);font-size:13px}
+.main{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.alert{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.ok{background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:12px;margin-bottom:12px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 14px;white-space:nowrap;color:var(--muted);border-bottom:3px solid transparent;font-weight:500}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.tab:focus-visible{outline:2px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical}
+.full{grid-column:1/-1}
+.btn{font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.check{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;font-weight:400;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.check input{width:20px;height:20px;padding:0;flex:none}
+h3{font-size:16px;margin:18px 0 8px}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.empty{color:var(--muted);padding:16px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+.consent{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;max-height:220px;overflow:auto}
+.sig{width:100%;height:180px;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.signed{max-width:320px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+.photo{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.photo div{padding:8px;font-size:13px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.dl{display:grid;grid-template-columns:minmax(110px,190px) minmax(0,1fr);gap:6px 12px;margin:0}
+.dl dt{color:var(--muted);font-size:13px}.dl dd{margin:0;white-space:pre-wrap}
+.pre{white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.calhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.calhead h3{margin:0;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:12px;color:var(--muted);text-align:center;padding:4px 0}
+.day{all:unset;box-sizing:border-box;min-height:46px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.day:hover{background:var(--accent-soft)}
+.day:focus-visible{outline:2px solid var(--accent)}
+.day.today{border-color:var(--accent)}
+.day[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.day.out{visibility:hidden}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.appt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px;align-items:center;margin-bottom:8px}
+.appt .t{font-variant-numeric:tabular-nums;font-weight:600}
+.appt small{color:var(--muted);display:block}
+.appt.cancel{opacity:.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:90vw}
+.toast[hidden]{display:none}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-weight:600}
+.qty button:focus-visible{outline:2px solid var(--accent)}
+@media(prefers-reduced-motion:no-preference){.btn{transition:opacity .15s}.btn:hover{opacity:.9}.tile{transition:border-color .15s}}
+</style>
+</head>
+<body>
+
+<div class="banner">Prototipo con datos ficticios. No introduzcas datos reales de pacientes.</div>
+<div id="bar"></div>
+<div id="view"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var KEY='hc-estetica-proto-v1';
+var TRAT=['Toxina botulínica','Ácido hialurónico','Peeling químico','Mesoterapia','Bioestimuladores','Plasma rico en plaquetas','Hidratación facial','Otro'];
+var ENF=[['embarazo','Embarazo o lactancia'],['diabetes','Diabetes'],['autoinm','Enfermedad autoinmune'],['queloide','Tendencia a queloides'],['anticoag','Anticoagulantes'],['herpes','Herpes labial recurrente'],['neuromusc','Enfermedad neuromuscular'],['isotret','Isotretinoína en los últimos 6 meses']];
+var CONSENT='Declaro que he sido informado/a de forma clara sobre el tratamiento de medicina estética propuesto, sus beneficios esperados, alternativas, posibles efectos secundarios (enrojecimiento, hematomas, inflamación, asimetrías transitorias) y riesgos poco frecuentes. He podido hacer preguntas y han sido resueltas. He informado de mis alergias, medicación y antecedentes. Autorizo la realización del tratamiento y el registro de mis datos en la historia clínica conforme a la normativa de protección de datos. Puedo revocar este consentimiento en cualquier momento.';
+var ICON={
+ pac:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.7.2 4.5 2.4 4.5 5.8"/></svg>',
+ proc:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>',
+ citas:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ inv:'<svg viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4v8.5L12 20.5 3.5 16.5z"/><path d="M3.5 8 12 12l8.5-4M12 12v8.5"/></svg>',
+ cons:'<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>'
+};
+var TITLES={pac:'Pacientes',proc:'Procedimientos',citas:'Citas',inv:'Inventario',cons:'Primera consulta'};
+var CATS_G=['Facial','Corporal','Inyectables','Peelings','Cuidado de heridas','Otro'];
+var CATS_I=['Material fungible','Inyectables','Cosmética y peelings','Anestésicos tópicos','Desinfección','Otro'];
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var S={pts:[],procs:[],citas:[],inv:[],sel:null,tab:'ficha',q:'',view:'home',pr:null,prEdit:false,prq:'',cal:{y:0,m:0,d:''},iq:'',ialert:false,draft:null,okVal:null};
+
+function $(i){return document.getElementById(i)}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return n<10?'0'+n:''+n}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function plus(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+function fmt(f){if(!f)return '';var p=f.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:f}
+function age(n){if(!n)return '';var d=new Date(n),t=new Date();var a=t.getFullYear()-d.getFullYear();var m=t.getMonth()-d.getMonth();if(m<0||(m===0&&t.getDate()<d.getDate()))a--;return isNaN(a)?'':a+' años'}
+function toMin(h){var p=(h||'0:0').split(':');return (+p[0])*60+(+p[1])}
+function fromMin(m){return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
+var toastT;
+function toast(s){var t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},2600)}
+
+function blank(n){return {id:uid(),nombre:n||'',dni:'',nac:'',tel:'',email:'',notas:'',ant:{alergias:'',medicacion:'',notas:'',enf:{}},trat:[],consent:null,fotos:[],vals:[]}}
+function seed(){
+  var a=blank('Laura Prueba Gómez');a.dni='00000001A';a.nac='1988-04-12';a.tel='600 000 001';a.email='ejemplo1@ejemplo.test';
+  a.ant.alergias='Látex';a.ant.medicacion='Ninguna';a.ant.enf={herpes:true};
+  a.trat=[{f:plus(-40),t:'Toxina botulínica',z:'Frente y entrecejo',p:'Producto de ejemplo',l:'LOTE-EJ-001',d:'20 U',o:'Sin incidencias'}];
+  a.vals=[{id:uid(),f:plus(-60),motivo:'Líneas de expresión en la frente',expect:'Aspecto descansado y natural',alerg:'Látex',med:'Ninguna',fitz:'III',tabaco:'No',sol:'Media',rutina:'Limpieza, hidratante y protector solar',prev:'Ninguno',zonas:'Frente, entrecejo, patas de gallo',plan:'Toxina en tercio superior; revisión a los 15 días',obs:'Ejemplo ficticio'}];
+  var b=blank('Marta Ejemplo Ruiz');b.dni='00000002B';b.nac='1975-09-03';b.tel='600 000 002';b.email='ejemplo2@ejemplo.test';
+  b.ant.medicacion='Anticoagulantes';b.ant.enf={anticoag:true};
+  var c=blank('Carmen Demo Santana');c.dni='00000003C';c.nac='1992-01-27';c.tel='600 000 003';
+  return [a,b,c];
+}
+function seedProcs(){return [
+ {id:uid(),titulo:'Peeling superficial (ejemplo)',cat:'Peelings',material:'Guantes, gasas, antiséptico, producto según ficha técnica, neutralizante si aplica, crema calmante, protector solar',
+  pasos:'1. Comprobar consentimiento firmado y alergias.\n2. Limpiar y desmaquillar la zona.\n3. Proteger ojos, fosas nasales y comisuras.\n4. Aplicar el producto siguiendo la ficha técnica del fabricante.\n5. Vigilar la reacción de la piel durante todo el tiempo de aplicación.\n6. Retirar o neutralizar según indicación del producto.\n7. Aplicar calmante y protector solar.\n8. Registrar producto, lote y observaciones en la historia.',
+  contra:'Embarazo o lactancia, piel irritada o con heridas, herpes activo, isotretinoína reciente, alergia a componentes.',
+  cuidados:'Evitar sol directo, usar protector solar, hidratar, no manipular descamación.',notas:'Texto de ejemplo. Sustitúyelo por el protocolo de la clínica.'},
+ {id:uid(),titulo:'Infiltración con toxina botulínica (ejemplo)',cat:'Inyectables',material:'Guantes, antiséptico, jeringas e agujas estériles, producto reconstituido según ficha técnica, contenedor de objetos punzantes',
+  pasos:'1. Verificar identidad, consentimiento y alergias.\n2. Marcar los puntos con el paciente sentado.\n3. Desinfectar la piel.\n4. Realizar la técnica según el protocolo y la prescripción.\n5. Desechar el material punzante en su contenedor.\n6. Dar indicaciones y registrar producto, lote y dosis.',
+  contra:'Embarazo o lactancia, enfermedad neuromuscular, infección en la zona, alergia al producto.',
+  cuidados:'No masajear la zona ni tumbarse durante las primeras horas, evitar ejercicio intenso ese día.',notas:'Texto de ejemplo. Sustitúyelo por el protocolo de la clínica.'}]}
+function seedCitas(pts){return [
+ {id:uid(),f:plus(0),h:'10:00',du:45,pid:pts[0].id,n:pts[0].nombre,tr:'Revisión',no:'Revisión tras toxina',est:'Confirmada'},
+ {id:uid(),f:plus(1),h:'12:30',du:60,pid:pts[1].id,n:pts[1].nombre,tr:'Ácido hialurónico',no:'',est:'Pendiente'}]}
+function seedInv(){return [
+ {id:uid(),n:'Guantes de nitrilo talla M',c:'Material fungible',l:'LOTE-EJ-10',x:plus(400),q:8,m:5},
+ {id:uid(),n:'Antiséptico cutáneo',c:'Desinfección',l:'LOTE-EJ-11',x:plus(35),q:3,m:2},
+ {id:uid(),n:'Jeringas 1 ml',c:'Material fungible',l:'LOTE-EJ-12',x:plus(300),q:20,m:30},
+ {id:uid(),n:'Crema anestésica tópica',c:'Anestésicos tópicos',l:'LOTE-EJ-13',x:plus(-5),q:2,m:1}]}
+
+function load(){
+  var d=null;try{var r=localStorage.getItem(KEY);if(r)d=JSON.parse(r)}catch(e){}
+  if(d&&d.pts&&d.pts.length){S.pts=d.pts;S.sel=d.sel||d.pts[0].id}else{S.pts=seed();S.sel=S.pts[0].id}
+  S.pts.forEach(function(p){p.vals=p.vals||[];p.trat=p.trat||[];p.fotos=p.fotos||[];p.ant=p.ant||{alergias:'',medicacion:'',notas:'',enf:{}};p.ant.enf=p.ant.enf||{}});
+  S.procs=(d&&d.procs)||seedProcs();S.citas=(d&&d.citas)||seedCitas(S.pts);S.inv=(d&&d.inv)||seedInv();
+  var n=new Date();S.cal={y:n.getFullYear(),m:n.getMonth(),d:iso(n)};
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({pts:S.pts,sel:S.sel,procs:S.procs,citas:S.citas,inv:S.inv}))}
+  catch(e){toast('No se pudo guardar: almacenamiento lleno o bloqueado')}
+}
+function cur(){return S.pts.filter(function(p){return p.id===S.sel})[0]}
+function ptName(id){var p=S.pts.filter(function(x){return x.id===id})[0];return p?p.nombre:''}
+
+/* ---------- inventario: estados ---------- */
+function daysTo(x){return Math.round((new Date(x)-new Date(iso(new Date())))/864e5)}
+function invState(it){var st=[];
+  if(it.x){var d=daysTo(it.x);if(d<0)st.push(['Caducado','bad']);else if(d<=60)st.push(['Caduca en '+d+' d','warn'])}
+  if(+it.q<=+it.m)st.push(['Stock bajo','warn']);
+  return st}
+function invAlerts(){return S.inv.filter(function(i){return invState(i).length}).length}
+
+/* ---------- navegación ---------- */
+function go(v){S.view=v;if(v==='cons'&&!S.draft)newDraft();render();window.scrollTo(0,0)}
+function render(){
+  $('bar').innerHTML=S.view==='home'?'':'<div class="bar"><button class="btn ghost small" data-act="home">← Inicio</button><h2>'+TITLES[S.view]+'</h2></div>';
+  ({home:rHome,pac:rPac,proc:rProc,citas:rCitas,inv:rInv,cons:rCons})[S.view]();
+}
+function rHome(){
+  var td=iso(new Date()),hoy=S.citas.filter(function(c){return c.f===td&&c.est!=='Cancelada'}).length,al=invAlerts();
+  var tiles=[
+   ['pac','Busca pacientes y abre su historia clínica',S.pts.length+' pacientes',0],
+   ['proc','Guías de procedimientos de la clínica',S.procs.length+' guías',0],
+   ['citas','Calendario y agenda de citas',hoy+(hoy===1?' cita hoy':' citas hoy'),0],
+   ['inv','Productos sanitarios, lotes y caducidades',al?al+(al===1?' alerta':' alertas'):'Sin alertas',al>0],
+   ['cons','Valoración inicial que queda en la ficha del paciente','Nueva valoración',0]];
+  $('view').innerHTML='<div class="hero"><h1>Historia Clínica Estética</h1><p>Elige una sección</p></div><div class="home">'+
+   tiles.map(function(t){return '<button class="tile" data-act="go" data-view="'+t[0]+'"><div class="ico">'+ICON[t[0]]+'</div><b>'+TITLES[t[0]]+'</b><span>'+t[1]+'</span><div class="meta'+(t[3]?' warn':'')+'">'+t[2]+'</div></button>'}).join('')+'</div>';
+}
+
+/* ---------- PACIENTES ---------- */
+function rPac(){
+  $('view').innerHTML='<div class="app"><aside class="side"><div class="side-head"><h2 style="font-size:17px">Pacientes</h2><button class="btn small" data-act="newpt">+ Nuevo</button></div><input id="q" type="search" placeholder="Buscar por nombre o DNI" aria-label="Buscar paciente"><div class="list" id="list"></div></aside><main class="main" id="main"></main></div>';
+  $('q').value=S.q;renderList();renderMain();
+}
+function renderList(){
+  var q=S.q.toLowerCase();
+  var rows=S.pts.filter(function(p){return !q||(p.nombre+' '+p.dni).toLowerCase().indexOf(q)>-1});
+  $('list').innerHTML=rows.length?rows.map(function(p){
+    return '<button class="pt" data-act="selpt" data-id="'+p.id+'" aria-current="'+(p.id===S.sel)+'"><b>'+esc(p.nombre||'Sin nombre')+'</b><span>'+esc(p.dni||'Sin DNI')+(p.nac?' · '+age(p.nac):'')+'</span></button>';
+  }).join(''):'<div class="empty">Sin resultados</div>';
+}
+var TABS=[['ficha','Ficha'],['ant','Antecedentes'],['val','Valoración inicial'],['trat','Tratamientos'],['cons','Consentimiento'],['fotos','Fotos'],['cita','Citas']];
+function renderMain(){
+  var p=cur();var m=$('main');
+  if(!p){m.innerHTML='<div class="empty">Crea un paciente para empezar.</div>';return}
+  var alerts=[];
+  if(p.ant.alergias)alerts.push('Alergias: '+esc(p.ant.alergias));
+  ENF.forEach(function(e){if(p.ant.enf[e[0]])alerts.push(esc(e[1]))});
+  var h='<div class="top"><div><h1 style="font-size:22px">'+esc(p.nombre||'Paciente nuevo')+'</h1><p>'+esc(p.dni)+(p.nac?' · '+fmt(p.nac)+' ('+age(p.nac)+')':'')+'</p></div><button class="btn ghost small" data-act="delpt">Eliminar paciente</button></div>';
+  if(alerts.length)h+='<div class="alert"><b>Atención:</b> '+alerts.join(' · ')+'</div>';
+  h+='<div class="tabs" role="tablist">'+TABS.map(function(t){return '<button class="tab" role="tab" data-act="tab" data-tab="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div id="pane"></div>';
+  m.innerHTML=h;renderPane();
+}
+function fld(id,label,val,type,attr){return '<label>'+label+'<input id="'+id+'" type="'+(type||'text')+'" '+(attr||'')+' value="'+esc(val)+'"></label>'}
+var VLAB=[['motivo','Motivo de consulta'],['expect','Expectativas'],['alerg','Alergias'],['med','Medicación'],['fitz','Fototipo (Fitzpatrick)'],['tabaco','Tabaco'],['sol','Exposición solar'],['rutina','Rutina de cuidado de la piel'],['prev','Tratamientos previos'],['zonas','Zonas valoradas'],['plan','Plan propuesto'],['obs','Observaciones']];
+function renderPane(){
+  var p=cur(),el=$('pane'),h='';
+  if(S.tab==='ficha'){
+    h='<div class="grid">'+fld('f-nombre','Nombre completo',p.nombre,'text','data-p="nombre"')+fld('f-dni','DNI / NIE',p.dni,'text','data-p="dni"')+fld('f-nac','Fecha de nacimiento',p.nac,'date','data-p="nac"')+fld('f-tel','Teléfono',p.tel,'tel','data-p="tel"')+fld('f-email','Correo electrónico',p.email,'email','data-p="email"')+
+    '<label class="full">Notas generales<textarea id="f-notas" data-p="notas">'+esc(p.notas)+'</textarea></label></div>';
+  }else if(S.tab==='ant'){
+    h='<div class="grid"><label>Alergias<textarea id="a-al" data-a="alergias" placeholder="Medicamentos, látex, anestésicos...">'+esc(p.ant.alergias)+'</textarea></label>'+
+    '<label>Medicación habitual<textarea id="a-med" data-a="medicacion">'+esc(p.ant.medicacion)+'</textarea></label></div>'+
+    '<h3>Condiciones relevantes</h3><div class="checks">'+ENF.map(function(e){return '<label class="check"><input type="checkbox" id="e-'+e[0]+'" data-e="'+e[0]+'"'+(p.ant.enf[e[0]]?' checked':'')+'>'+e[1]+'</label>'}).join('')+'</div>'+
+    '<h3>Otras observaciones</h3><label>Antecedentes médicos y estéticos<textarea id="a-notas" data-a="notas">'+esc(p.ant.notas)+'</textarea></label>';
+  }else if(S.tab==='val'){
+    h='<div class="row" style="margin-top:0"><button class="btn" data-act="newval">+ Nueva valoración</button></div>';
+    if(!p.vals.length)h+='<div class="empty" style="margin-top:12px">Este paciente aún no tiene valoración inicial.</div>';
+    else h+=p.vals.slice().reverse().map(function(v){
+      var rows=VLAB.filter(function(l){return v[l[0]]}).map(function(l){return '<dt>'+l[1]+'</dt><dd>'+esc(v[l[0]])+'</dd>'}).join('');
+      return '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Valoración del '+fmt(v.f)+'</h3><dl class="dl">'+rows+'</dl></div>'}).join('');
+  }else if(S.tab==='trat'){
+    h='<h3 style="margin-top:0">Nuevo tratamiento</h3><div class="grid">'+
+    fld('t-f','Fecha',iso(new Date()),'date','')+
+    '<label>Tratamiento<select id="t-t">'+TRAT.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></label>'+
+    fld('t-z','Zona','','text','placeholder="Ej. surco nasogeniano"')+fld('t-p','Producto y marca','','text','')+fld('t-l','Lote','','text','')+fld('t-d','Dosis o cantidad','','text','placeholder="Ej. 20 U / 1 ml"')+
+    '<label class="full">Observaciones<textarea id="t-o"></textarea></label></div>'+
+    '<div class="row"><button class="btn" data-act="addt">Añadir al historial</button></div><h3>Historial</h3>';
+    if(!p.trat.length)h+='<div class="empty">Aún no hay tratamientos registrados.</div>';
+    else h+='<div class="table"><table><thead><tr><th>Fecha</th><th>Tratamiento</th><th>Zona</th><th>Producto</th><th>Lote</th><th>Dosis</th><th>Obs.</th><th></th></tr></thead><tbody>'+
+      p.trat.map(function(t,i){return {t:t,i:i}}).sort(function(a,b){return a.t.f<b.t.f?1:-1}).map(function(o){var t=o.t;
+      return '<tr><td>'+fmt(t.f)+'</td><td>'+esc(t.t)+'</td><td>'+esc(t.z)+'</td><td>'+esc(t.p)+'</td><td>'+esc(t.l)+'</td><td>'+esc(t.d)+'</td><td>'+esc(t.o)+'</td><td><button class="btn ghost small" data-act="delt" data-i="'+o.i+'">Quitar</button></td></tr>'}).join('')+'</tbody></table></div>';
+  }else if(S.tab==='cons'){
+    h='<div class="consent">'+esc(CONSENT)+'</div>';
+    if(p.consent){
+      h+='<h3>Firmado el '+fmt(p.consent.fecha)+'</h3><img class="signed" alt="Firma del paciente" src="'+p.consent.firma+'"><div class="row"><button class="btn ghost small" data-act="delc">Anular y firmar de nuevo</button></div>';
+    }else{
+      h+='<h3>Firma del paciente</h3><canvas class="sig" id="sig" aria-label="Zona de firma"></canvas><div class="row"><button class="btn" data-act="savec">Guardar consentimiento</button><button class="btn ghost" data-act="clrc">Borrar firma</button><span id="cmsg" style="color:var(--muted);font-size:13px"></span></div>';
+    }
+  }else if(S.tab==='fotos'){
+    h='<div class="row" style="margin-top:0"><label style="flex:1;min-width:180px">Etiqueta<select id="ph-l"><option>Antes</option><option>Después</option><option>Seguimiento</option></select></label>'+
+    '<label style="flex:2;min-width:220px">Añadir foto<input id="ph-f" type="file" accept="image/*"></label></div>';
+    if(!p.fotos.length)h+='<div class="empty" style="margin-top:12px">Sin fotos. Puedes tomarla con la cámara del iPad o elegirla de la galería.</div>';
+    else h+='<div class="photos">'+p.fotos.map(function(f,i){return '<div class="photo"><img alt="'+esc(f.l)+'" src="'+f.src+'"><div><span><b>'+esc(f.l)+'</b><br>'+fmt(f.f)+'</span><button class="btn ghost small" data-act="delf" data-i="'+i+'">Quitar</button></div></div>'}).join('')+'</div>';
+  }else{
+    var cs=S.citas.filter(function(c){return c.pid===p.id}).sort(function(a,b){return (a.f+a.h)<(b.f+b.h)?1:-1});
+    h='<div class="row" style="margin-top:0"><button class="btn" data-act="gocitas">Ir a la agenda</button></div>';
+    h+=cs.length?'<div style="margin-top:12px">'+cs.map(function(c){return '<div class="appt"><span class="t">'+fmt(c.f)+'<small>'+c.h+'</small></span><span>'+esc(c.tr)+(c.no?'<small>'+esc(c.no)+'</small>':'')+'</span><span class="badge'+(c.est==='Cancelada'?' bad':'')+'">'+c.est+'</span></div>'}).join('')+'</div>':'<div class="empty" style="margin-top:12px">Sin citas para este paciente.</div>';
+  }
+  el.innerHTML=h;
+  if(S.tab==='cons'&&!p.consent)initSig();
+}
+var sigDirty=false;
+function initSig(){
+  var c=$('sig');if(!c)return;
+  var r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);
+  var x=c.getContext('2d');x.scale(d,d);x.lineWidth=2.2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
+  var draw=false;sigDirty=false;
+  function pos(e){var b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+  c.onpointerdown=function(e){draw=true;sigDirty=true;c.setPointerCapture(e.pointerId);var p=pos(e);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]+.1);x.stroke();e.preventDefault()};
+  c.onpointermove=function(e){if(!draw)return;var p=pos(e);x.lineTo(p[0],p[1]);x.stroke();e.preventDefault()};
+  c.onpointerup=c.onpointercancel=function(){draw=false};
+}
+
+/* ---------- PROCEDIMIENTOS ---------- */
+function rProc(){
+  $('view').innerHTML='<div class="app"><aside class="side"><div class="side-head"><h2 style="font-size:17px">Guías</h2><button class="btn small" data-act="newg">+ Nueva</button></div><input id="prq" type="search" placeholder="Buscar guía" aria-label="Buscar guía"><div class="list" id="plist"></div></aside><main class="main" id="pmain"></main></div>';
+  $('prq').value=S.prq;if(!S.pr&&S.procs.length)S.pr=S.procs[0].id;renderPList();renderPMain();
+}
+function renderPList(){
+  var q=S.prq.toLowerCase();
+  var rows=S.procs.filter(function(g){return !q||(g.titulo+' '+g.cat).toLowerCase().indexOf(q)>-1});
+  $('plist').innerHTML=rows.length?rows.map(function(g){return '<button class="pt" data-act="selg" data-id="'+g.id+'" aria-current="'+(g.id===S.pr)+'"><b>'+esc(g.titulo||'Sin título')+'</b><span>'+esc(g.cat)+'</span></button>'}).join(''):'<div class="empty">Sin guías</div>';
+}
+function sec(t,v){return v?'<h3>'+t+'</h3><div class="pre">'+esc(v)+'</div>':''}
+function renderPMain(){
+  var g=S.procs.filter(function(x){return x.id===S.pr})[0],m=$('pmain');
+  if(!g){m.innerHTML='<div class="empty">Crea una guía con "+ Nueva".</div>';return}
+  if(S.prEdit){
+    m.innerHTML='<div class="top"><h1 style="font-size:22px">Editar guía</h1><button class="btn" data-act="doneg">Listo</button></div><div class="grid">'+
+     fld('g-t','Título',g.titulo,'text','data-g="titulo"')+
+     '<label>Categoría<select id="g-c" data-g="cat">'+CATS_G.map(function(c){return '<option'+(c===g.cat?' selected':'')+'>'+c+'</option>'}).join('')+'</select></label>'+
+     '<label class="full">Material necesario<textarea id="g-m" data-g="material">'+esc(g.material)+'</textarea></label>'+
+     '<label class="full">Pasos del procedimiento<textarea id="g-p" data-g="pasos" style="min-height:180px">'+esc(g.pasos)+'</textarea></label>'+
+     '<label class="full">Contraindicaciones<textarea id="g-co" data-g="contra">'+esc(g.contra)+'</textarea></label>'+
+     '<label class="full">Cuidados posteriores<textarea id="g-cu" data-g="cuidados">'+esc(g.cuidados)+'</textarea></label>'+
+     '<label class="full">Notas<textarea id="g-n" data-g="notas">'+esc(g.notas)+'</textarea></label></div>';
+  }else{
+    m.innerHTML='<div class="top"><div><h1 style="font-size:22px">'+esc(g.titulo||'Sin título')+'</h1><p>'+esc(g.cat)+'</p></div><div class="row" style="margin:0"><button class="btn small" data-act="editg">Editar</button><button class="btn ghost small" data-act="delg">Eliminar</button></div></div>'+
+     sec('Material necesario',g.material)+sec('Pasos',g.pasos)+sec('Contraindicaciones',g.contra)+sec('Cuidados posteriores',g.cuidados)+sec('Notas',g.notas);
+  }
+}
+
+/* ---------- CITAS ---------- */
+function rCitas(){
+  var c=S.cal,first=new Date(c.y,c.m,1),start=(first.getDay()+6)%7,days=new Date(c.y,c.m+1,0).getDate(),td=iso(new Date());
+  var cells=['L','M','X','J','V','S','D'].map(function(d){return '<div class="dow">'+d+'</div>'}).join('');
+  for(var i=0;i<start;i++)cells+='<div class="day out"></div>';
+  for(var d=1;d<=days;d++){
+    var f=c.y+'-'+pad(c.m+1)+'-'+pad(d),n=S.citas.filter(function(x){return x.f===f&&x.est!=='Cancelada'}).length;
+    cells+='<button class="day'+(f===td?' today':'')+'" data-act="selday" data-d="'+f+'" aria-pressed="'+(f===c.d)+'" aria-label="'+d+' de '+MESES[c.m]+(n?', '+n+' citas':'')+'">'+d+(n?'<span class="dot"></span>':'<span style="height:6px"></span>')+'</button>';
+  }
+  var sd=c.d.split('-'),dd=new Date(+sd[0],+sd[1]-1,+sd[2]);
+  var titulo=dd.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  var dia=S.citas.filter(function(x){return x.f===c.d}).sort(function(a,b){return a.h<b.h?-1:1});
+  var list=dia.length?dia.map(function(x){return '<div class="appt'+(x.est==='Cancelada'?' cancel':'')+'"><span class="t">'+x.h+'<small>'+fromMin(toMin(x.h)+(+x.du))+'</small></span><span><b>'+esc(x.n)+'</b><small>'+esc(x.tr)+(x.no?' · '+esc(x.no):'')+'</small></span><span class="qty"><select data-cest="'+x.id+'" aria-label="Estado de la cita" style="width:auto;padding:6px">'+['Pendiente','Confirmada','Realizada','Cancelada'].map(function(e){return '<option'+(e===x.est?' selected':'')+'>'+e+'</option>'}).join('')+'</select><button data-act="delcita" data-id="'+x.id+'" aria-label="Eliminar cita">×</button></span></div>'}).join(''):'<div class="empty">No hay citas este día.</div>';
+  $('view').innerHTML='<div class="cols"><div class="main"><div class="calhead"><button class="btn ghost small" data-act="mprev" aria-label="Mes anterior">←</button><h3>'+MESES[c.m]+' '+c.y+'</h3><div class="row" style="margin:0"><button class="btn ghost small" data-act="hoy">Hoy</button><button class="btn ghost small" data-act="mnext" aria-label="Mes siguiente">→</button></div></div><div class="cal">'+cells+'</div></div>'+
+   '<div class="main"><h3 style="margin-top:0;text-transform:capitalize">'+titulo+'</h3>'+list+
+   '<h3>Nueva cita</h3><div class="grid">'+fld('c-h','Hora','10:00','time','')+
+   '<label>Duración<select id="c-du">'+[15,30,45,60,90].map(function(m){return '<option value="'+m+'"'+(m===45?' selected':'')+'>'+m+' min</option>'}).join('')+'</select></label>'+
+   '<label>Paciente<select id="c-pa"><option value="otro">Otra persona (escribir nombre)</option>'+S.pts.map(function(p){return '<option value="'+p.id+'">'+esc(p.nombre||'Sin nombre')+'</option>'}).join('')+'</select></label>'+
+   fld('c-nom','Nombre si no está en pacientes','','text','')+
+   '<label>Procedimiento<select id="c-tr">'+['Primera consulta','Revisión'].concat(TRAT).map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></label>'+
+   '<label class="full">Notas<textarea id="c-no" style="min-height:60px"></textarea></label></div><div class="row"><button class="btn" data-act="addcita">Añadir cita</button></div></div></div>';
+}
+
+/* ---------- INVENTARIO ---------- */
+function rInv(){
+  var al=invAlerts();
+  $('view').innerHTML='<div class="main"><div class="chips"><span class="badge">'+S.inv.length+' productos</span><span class="badge'+(al?' warn':'')+'">'+al+(al===1?' alerta':' alertas')+'</span></div>'+
+   '<div class="grid"><input id="iq" type="search" placeholder="Buscar producto o lote" aria-label="Buscar producto"><label class="check"><input type="checkbox" id="ial"'+(S.ialert?' checked':'')+'>Solo con alertas</label></div>'+
+   '<div class="table" id="itable" style="margin-top:12px"></div>'+
+   '<h3>Añadir producto</h3><div class="grid">'+fld('i-n','Producto','','text','')+
+   '<label>Categoría<select id="i-c">'+CATS_I.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></label>'+
+   fld('i-l','Lote','','text','')+fld('i-x','Caducidad','','date','')+fld('i-q','Cantidad','','number','min="0" inputmode="numeric"')+fld('i-m','Stock mínimo','','number','min="0" inputmode="numeric"')+
+   '</div><div class="row"><button class="btn" data-act="addi">Añadir al inventario</button></div></div>';
+  $('iq').value=S.iq;renderITable();
+}
+function renderITable(){
+  var q=S.iq.toLowerCase();
+  var rows=S.inv.filter(function(i){return (!q||(i.n+' '+i.l).toLowerCase().indexOf(q)>-1)&&(!S.ialert||invState(i).length)}).sort(function(a,b){return (invState(b).length-invState(a).length)||a.n.localeCompare(b.n)});
+  $('itable').innerHTML=rows.length?'<table><thead><tr><th>Producto</th><th>Lote</th><th>Caducidad</th><th>Stock</th><th>Mín.</th><th>Estado</th><th></th></tr></thead><tbody>'+rows.map(function(i){
+    var st=invState(i);
+    return '<tr><td><b>'+esc(i.n)+'</b><br><span style="color:var(--muted);font-size:12px">'+esc(i.c)+'</span></td><td>'+esc(i.l)+'</td><td>'+fmt(i.x)+'</td><td><span class="qty"><button data-act="inc" data-id="'+i.id+'" data-d="-1" aria-label="Restar uno">−</button><b>'+i.q+'</b><button data-act="inc" data-id="'+i.id+'" data-d="1" aria-label="Sumar uno">+</button></span></td><td>'+i.m+'</td><td>'+(st.length?st.map(function(s){return '<span class="badge '+s[1]+'">'+s[0]+'</span>'}).join(' '):'<span class="badge">Correcto</span>')+'</td><td><button class="btn ghost small" data-act="deli" data-id="'+i.id+'">Quitar</button></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">Sin productos.</div>';
+}
+
+/* ---------- PRIMERA CONSULTA ---------- */
+function newDraft(){S.draft={pac:S.sel||'',fecha:iso(new Date()),nn:'',nd:'',motivo:'',expect:'',alerg:'',med:'',fitz:'',tabaco:'No',sol:'Media',rutina:'',prev:'',zonas:'',plan:'',obs:''};S.okVal=null}
+function rCons(){
+  var d=S.draft,h='';
+  if(S.okVal){h+='<div class="ok"><b>Valoración guardada.</b> Ya está en la historia de '+esc(ptName(S.okVal))+'.<div class="row"><button class="btn small" data-act="verval">Ver en la ficha del paciente</button><button class="btn ghost small" data-act="otraval">Hacer otra valoración</button></div></div>';$('view').innerHTML='<div class="main">'+h+'</div>';return}
+  var opt=function(arr,v){return arr.map(function(a){return '<option'+(a===v?' selected':'')+'>'+a+'</option>'}).join('')};
+  h='<div class="main"><div class="grid"><label>Paciente<select id="v-pac" data-v="pac"><option value="">Selecciona un paciente</option><option value="new"'+(d.pac==='new'?' selected':'')+'>+ Paciente nuevo</option>'+S.pts.map(function(p){return '<option value="'+p.id+'"'+(p.id===d.pac?' selected':'')+'>'+esc(p.nombre||'Sin nombre')+'</option>'}).join('')+'</select></label>'+
+  (d.pac==='new'?fld('v-nn','Nombre completo',d.nn,'text','data-v="nn"')+fld('v-nd','DNI / NIE',d.nd,'text','data-v="nd"'):'')+
+  fld('v-f','Fecha',d.fecha,'date','data-v="fecha"')+'</div>'+
+  '<h3>Motivo y expectativas</h3><div class="grid"><label>Motivo de consulta<textarea id="v-mo" data-v="motivo">'+esc(d.motivo)+'</textarea></label><label>Expectativas del paciente<textarea id="v-ex" data-v="expect">'+esc(d.expect)+'</textarea></label></div>'+
+  '<h3>Salud y hábitos</h3><div class="grid"><label>Alergias<textarea id="v-al" data-v="alerg">'+esc(d.alerg)+'</textarea></label><label>Medicación habitual<textarea id="v-me" data-v="med">'+esc(d.med)+'</textarea></label>'+
+  '<label>Fototipo (Fitzpatrick)<select id="v-fi" data-v="fitz"><option value="">Sin valorar</option>'+opt(['I','II','III','IV','V','VI'],d.fitz)+'</select></label>'+
+  '<label>Tabaco<select id="v-ta" data-v="tabaco">'+opt(['No','Ocasional','Sí'],d.tabaco)+'</select></label>'+
+  '<label>Exposición solar<select id="v-so" data-v="sol">'+opt(['Baja','Media','Alta'],d.sol)+'</select></label></div>'+
+  '<h3>Valoración</h3><div class="grid"><label>Rutina de cuidado de la piel<textarea id="v-ru" data-v="rutina">'+esc(d.rutina)+'</textarea></label><label>Tratamientos previos<textarea id="v-pr" data-v="prev">'+esc(d.prev)+'</textarea></label>'+
+  '<label>Zonas valoradas<textarea id="v-zo" data-v="zonas">'+esc(d.zonas)+'</textarea></label><label>Plan propuesto<textarea id="v-pl" data-v="plan">'+esc(d.plan)+'</textarea></label>'+
+  '<label class="full">Observaciones<textarea id="v-ob" data-v="obs">'+esc(d.obs)+'</textarea></label></div>'+
+  '<div class="row"><button class="btn" data-act="saveval">Guardar valoración</button></div></div>';
+  $('view').innerHTML=h;
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;var a=t.dataset.act,p=cur(),id=t.dataset.id;
+  switch(a){
+  case 'home':go('home');return;
+  case 'go':go(t.dataset.view);return;
+  case 'selpt':S.sel=id;S.tab='ficha';save();renderList();renderMain();return;
+  case 'tab':S.tab=t.dataset.tab;renderMain();return;
+  case 'newpt':var n=blank('');S.pts.unshift(n);S.sel=n.id;S.tab='ficha';S.q='';$('q').value='';save();renderList();renderMain();setTimeout(function(){var i=$('f-nombre');if(i)i.focus()},0);return;
+  case 'delpt':
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmar eliminación';return}
+    S.pts=S.pts.filter(function(x){return x.id!==p.id});S.sel=S.pts.length?S.pts[0].id:null;save();renderList();renderMain();return;
+  case 'newval':if(!p)return;newDraft();S.draft.pac=p.id;S.draft.alerg=p.ant.alergias;S.draft.med=p.ant.medicacion;go('cons');return;
+  case 'gocitas':go('citas');return;
+  case 'addt':
+    var g=function(i){return $(i).value.trim()};
+    if(!g('t-z')&&!g('t-p')){toast('Indica al menos la zona o el producto');return}
+    p.trat.push({f:g('t-f'),t:g('t-t'),z:g('t-z'),p:g('t-p'),l:g('t-l'),d:g('t-d'),o:g('t-o')});save();renderPane();return;
+  case 'delt':p.trat.splice(+t.dataset.i,1);save();renderPane();return;
+  case 'clrc':initSig();return;
+  case 'savec':
+    if(!sigDirty){$('cmsg').textContent='Falta la firma.';return}
+    p.consent={firma:$('sig').toDataURL('image/png'),fecha:iso(new Date())};save();renderPane();return;
+  case 'delc':p.consent=null;save();renderPane();return;
+  case 'delf':p.fotos.splice(+t.dataset.i,1);save();renderPane();return;
+  /* procedimientos */
+  case 'selg':S.pr=id;S.prEdit=false;renderPList();renderPMain();return;
+  case 'newg':var ng={id:uid(),titulo:'',cat:'Facial',material:'',pasos:'',contra:'',cuidados:'',notas:''};S.procs.unshift(ng);S.pr=ng.id;S.prEdit=true;S.prq='';$('prq').value='';save();renderPList();renderPMain();return;
+  case 'editg':S.prEdit=true;renderPMain();return;
+  case 'doneg':S.prEdit=false;save();renderPList();renderPMain();return;
+  case 'delg':
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmar';return}
+    S.procs=S.procs.filter(function(x){return x.id!==S.pr});S.pr=S.procs.length?S.procs[0].id:null;save();renderPList();renderPMain();return;
+  /* citas */
+  case 'selday':S.cal.d=t.dataset.d;rCitas();return;
+  case 'mprev':S.cal.m--;if(S.cal.m<0){S.cal.m=11;S.cal.y--}rCitas();return;
+  case 'mnext':S.cal.m++;if(S.cal.m>11){S.cal.m=0;S.cal.y++}rCitas();return;
+  case 'hoy':var n2=new Date();S.cal={y:n2.getFullYear(),m:n2.getMonth(),d:iso(n2)};rCitas();return;
+  case 'delcita':S.citas=S.citas.filter(function(x){return x.id!==id});save();rCitas();return;
+  case 'addcita':
+    var h=$('c-h').value,du=+$('c-du').value,pa=$('c-pa').value,nom=pa==='otro'?$('c-nom').value.trim():ptName(pa);
+    if(!h){toast('Indica la hora');return}
+    if(!nom){toast('Indica el nombre de la persona');return}
+    var ini=toMin(h),fin=ini+du;
+    var clash=S.citas.some(function(x){return x.f===S.cal.d&&x.est!=='Cancelada'&&ini<toMin(x.h)+(+x.du)&&fin>toMin(x.h)});
+    if(clash){toast('Ya hay una cita que se solapa con esa hora');return}
+    S.citas.push({id:uid(),f:S.cal.d,h:h,du:du,pid:pa==='otro'?'':pa,n:nom,tr:$('c-tr').value,no:$('c-no').value.trim(),est:'Pendiente'});save();rCitas();toast('Cita añadida');return;
+  /* inventario */
+  case 'inc':var it=S.inv.filter(function(x){return x.id===id})[0];it.q=Math.max(0,(+it.q)+(+t.dataset.d));save();rInv();return;
+  case 'deli':
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmar';return}
+    S.inv=S.inv.filter(function(x){return x.id!==id});save();rInv();return;
+  case 'addi':
+    var nn=$('i-n').value.trim();if(!nn){toast('Indica el nombre del producto');return}
+    S.inv.push({id:uid(),n:nn,c:$('i-c').value,l:$('i-l').value.trim(),x:$('i-x').value,q:+$('i-q').value||0,m:+$('i-m').value||0});save();rInv();toast('Producto añadido');return;
+  /* primera consulta */
+  case 'saveval':
+    var d=S.draft,pt;
+    if(!d.pac){toast('Selecciona un paciente');return}
+    if(d.pac==='new'){if(!d.nn.trim()){toast('Escribe el nombre del paciente nuevo');return}pt=blank(d.nn.trim());pt.dni=d.nd.trim();S.pts.unshift(pt)}
+    else pt=S.pts.filter(function(x){return x.id===d.pac})[0];
+    if(!d.motivo.trim()){toast('Indica el motivo de consulta');return}
+    pt.vals.push({id:uid(),f:d.fecha,motivo:d.motivo,expect:d.expect,alerg:d.alerg,med:d.med,fitz:d.fitz,tabaco:d.tabaco,sol:d.sol,rutina:d.rutina,prev:d.prev,zonas:d.zonas,plan:d.plan,obs:d.obs});
+    if(d.alerg)pt.ant.alergias=d.alerg;if(d.med)pt.ant.medicacion=d.med;
+    S.sel=pt.id;S.okVal=pt.id;save();rCons();return;
+  case 'verval':S.view='pac';S.tab='val';S.q='';render();return;
+  case 'otraval':newDraft();rCons();return;
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target,p=cur();
+  if(t.id==='q'){S.q=t.value;renderList();return}
+  if(t.id==='prq'){S.prq=t.value;renderPList();return}
+  if(t.id==='iq'){S.iq=t.value;renderITable();return}
+  if(t.dataset.g){var g=S.procs.filter(function(x){return x.id===S.pr})[0];if(g){g[t.dataset.g]=t.value;save()}return}
+  if(t.dataset.v){S.draft[t.dataset.v]=t.value;return}
+  if(!p)return;
+  if(t.dataset.p){p[t.dataset.p]=t.value;save();if(t.dataset.p==='nombre'){var h1=document.querySelector('.top h1');if(h1)h1.textContent=t.value||'Paciente nuevo'}renderList()}
+  else if(t.dataset.a){p.ant[t.dataset.a]=t.value;save()}
+});
+document.addEventListener('change',function(e){
+  var t=e.target,p=cur();
+  if(t.id==='ial'){S.ialert=t.checked;renderITable();return}
+  if(t.dataset.cest){var c=S.citas.filter(function(x){return x.id===t.dataset.cest})[0];if(c){c.est=t.value;save();rCitas()}return}
+  if(t.dataset.v==='pac'){
+    S.draft.pac=t.value;
+    var q=S.pts.filter(function(x){return x.id===t.value})[0];
+    if(q){S.draft.alerg=q.ant.alergias;S.draft.med=q.ant.medicacion}
+    rCons();return}
+  if(t.dataset.v){S.draft[t.dataset.v]=t.value;return}
+  if(t.dataset.g){var g=S.procs.filter(function(x){return x.id===S.pr})[0];if(g){g[t.dataset.g]=t.value;save()}return}
+  if(!p)return;
+  if(t.dataset.e){p.ant.enf[t.dataset.e]=t.checked;save();renderMain()}
+  if(t.id==='ph-f'&&t.files&&t.files[0]){
+    var lab=$('ph-l').value,rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();im.onload=function(){
+        var k=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+        cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        p.fotos.push({l:lab,f:iso(new Date()),src:cv.toDataURL('image/jpeg',.7)});save();renderPane();
+      };im.src=rd.result};
+    rd.readAsDataURL(t.files[0]);
+  }
+});
+load();render();
+</script>
+
+</body>
+</html>
